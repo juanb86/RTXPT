@@ -381,6 +381,8 @@ void SampleUI::DLSSFGSelectorUI()
 
 void SampleUI::buildUI(void)
 {
+    m_app.BuildCustomUI(); // out-of-tree game hook (see RTXPT_GAME_DIR); before the ShowUI check so the game HUD survives hiding this UI
+
     if (!m_ui.ShowUI)
         return;
 
