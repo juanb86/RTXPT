@@ -145,6 +145,7 @@ public:
 
     void                                    DebugDrawLine( float3 start, float3 stop, float4 col1, float4 col2 );
     const donut::app::FirstPersonCamera &   GetCurrentCamera( ) const { return m_camera; }
+    donut::app::FirstPersonCamera &         GetCurrentCameraRW( )     { return m_camera; }    // out-of-tree game hook (see RTXPT_GAME_DIR): lets a derived sample drive the camera
     const auto &                            GetCurrentView( ) const { return m_view; }
 
     void                                    SetSceneTime( double sceneTime );

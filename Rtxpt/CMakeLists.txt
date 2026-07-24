@@ -170,3 +170,10 @@ endmacro()
 # Build both sample executables
 #add_rtxpt_sample(IntroSample "IntroSample.cpp") # Work in progress!
 add_rtxpt_sample(Rtxpt "AdvancedSample.cpp")
+
+# Out-of-tree game hook: lets an external project add its own executable to
+# this build (linking RtxptCore) without further changes to the SDK tree.
+# Pass an absolute path, e.g. -DRTXPT_GAME_DIR=<repo>/src/pt
+if (RTXPT_GAME_DIR)
+    add_subdirectory(${RTXPT_GAME_DIR} RtxptGame)
+endif()

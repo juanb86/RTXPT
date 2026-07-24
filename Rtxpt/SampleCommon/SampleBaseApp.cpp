@@ -301,7 +301,9 @@ bool SampleBaseApp::ProcessCommandLine(int argc, char const* const* argv,
         m_CmdLine.height = 1440;
     }
 #endif
-    if (!m_CmdLine.InitFromCommandLine(__argc, __argv))
+    // Use the caller-provided argv (not the CRT globals) so an out-of-tree
+    // game (see RTXPT_GAME_DIR) can filter its own options out first.
+    if (!m_CmdLine.InitFromCommandLine(argc, argv))
     {
         return false;
     }
