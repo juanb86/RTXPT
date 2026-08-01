@@ -799,6 +799,13 @@ void Sample::Animate(float fElapsedTimeSeconds)
 
         for (const auto& anim : m_scene->GetSceneGraph()->GetAnimations())
         {
+            // Game-side clips (project1 Hito 20): the tpl_-prefixed animations
+            // belong to the enemy clones and are driven per-entity from the
+            // simulation tick; applying them here with the global scene time
+            // would stomp those poses every frame.
+            if (anim->GetNode() && anim->GetNode()->GetName().rfind("tpl_", 0) == 0)
+                continue;
+
             double cutLeft = 0.0; double cutRight = 0.0;
             // if (anim->GetName() == "Take 001") // special hack for mesh drone anim - TODO: fix properly in future
             // { cutLeft = 0.333; cutRight = 0.0; }
@@ -1177,6 +1184,11 @@ void Sample::UpdateSkinnedBLASs(nvrhi::ICommandList* commandList, uint32_t frame
         if (skinnedInstance->GetLastUpdateFrameIndex() < frameIndex)
             continue;
 
+        // project1 Hito 20: detached enemy prototypes linger in this list
+        // (Donut's UnregisterLeaf misses it) with no BLAS — skip them.
+        if (!skinnedInstance->GetMesh()->accelStruct)
+            continue;
+
         commandList->setAccelStructState(skinnedInstance->GetMesh()->accelStruct, nvrhi::ResourceStates::AccelStructWrite);
         commandList->setBufferState(skinnedInstance->GetMesh()->buffers->vertexBuffer, nvrhi::ResourceStates::AccelStructBuildInput);
     }
@@ -1186,6 +1198,9 @@ void Sample::UpdateSkinnedBLASs(nvrhi::ICommandList* commandList, uint32_t frame
     for (const auto& skinnedInstance : m_scene->GetSceneGraph()->GetSkinnedMeshInstances())
     {
         if (skinnedInstance->GetLastUpdateFrameIndex() < frameIndex)
+            continue;
+
+        if (!skinnedInstance->GetMesh()->accelStruct)
             continue;
 
         bvh::Config cfg = { .excludeTransmissive = m_ui.AS.ExcludeTransmissive };
