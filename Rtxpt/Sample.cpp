@@ -552,6 +552,11 @@ void Sample::SceneLoaded( )
     std::shared_ptr<EnvironmentLight> envLight = FindEnvironmentLight(m_lights);
     m_envMapLocalPath = (envLight==nullptr)?(""):(envLight->path);
     m_ui.EnvironmentMapParams = EnvironmentMapRuntimeParameters();
+    // Project1: honor the scene's EnvironmentLight radianceScale (map_compile
+    // writes it from the worldspawn 'sky_scale'; night exteriors dim the day
+    // HDRI down to moonlight). Upstream never fed it into the runtime params.
+    if (envLight != nullptr)
+        m_ui.EnvironmentMapParams.TintColor = envLight->radianceScale;
     m_envMapOverride = c_EnvMapSceneDefault;
 
     if (m_ui.TogglableNodes == nullptr)
